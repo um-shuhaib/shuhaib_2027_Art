@@ -1,0 +1,31 @@
+name: Daily GitHub Art - SHUHAIB 2027
+
+# Runs every day at 12:00 IST (06:30 UTC).
+# art.py checks pixel-days.json and only commits on a pixel day.
+# On other days it does nothing, so the graph stays blank there.
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch:  # lets you press "Run workflow" to test it
+
+permissions:
+  contents: write
+
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Make today's pixel commits (if today is a pixel day)
+        env:
+          ART_NAME: ${{ secrets.ART_NAME }}
+          ART_EMAIL: ${{ secrets.ART_EMAIL }}
+          COMMITS_PER_DAY: "1"
+        run: python3 art.py
